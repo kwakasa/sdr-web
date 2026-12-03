@@ -4,14 +4,6 @@ Web-based Software Defined Radio application. Browser-native alternative to SDR+
 
 ## Architecture
 
-Rust backend connects to `rtl_tcp`, performs server-side DSP (FFT, FM demodulation), and streams processed data to browsers via WebSocket (~50 KB/s per client vs ~4 MB/s raw IQ).
-
-```
-RTL-SDR → rtl_tcp → [Rust Backend] → WebSocket → [Browser]
-                      ├── FFT → spectrum/waterfall
-                      └── FM demod → audio PCM
-```
-
 Rust backend is a thin TCP→WebSocket proxy. All DSP (FFT, FM demodulation) runs in the browser via Rust→WASM in a Web Worker.
 
 ```
@@ -27,13 +19,8 @@ RTL-SDR → rtl_tcp → [Rust Proxy] → WebSocket → [Browser WASM DSP]
 Thin TCP→WebSocket bridge. No DSP.
 
 **Commands:**
-- Build: `cd backend && cargo build --release`
 - Test: `cargo test -p sdr-web-backend`
 - Run: `cd backend && cargo run --release -- --rtl-host 127.0.0.1 --frequency 90100000`
-- Format: `cargo fmt`
-- Lint: `cargo clippy`
-
-**CLI args:** `--rtl-host`, `--rtl-port` (1234), `--ws-port` (8080), `--frequency` (Hz), `--sample-rate` (2048000)
 
 ### wasm-dsp/ (Rust→WASM)
 
@@ -47,8 +34,6 @@ All DSP code: FFT, FIR filters, FM demodulator, de-emphasis. Compiled to WASM vi
 
 **Commands:**
 - Dev: `cd frontend && npm run dev --turbopack`
-- Build: `cd frontend && npm run build`
-- Lint: `cd frontend && npm run lint`
 
 **Requires:** WASM module built first (`wasm-pack build` above)
 
